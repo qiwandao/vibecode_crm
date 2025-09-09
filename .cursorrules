@@ -1,0 +1,276 @@
+# PromptQuest Coding Rules
+
+## Core Principles
+
+### SOLID Principles
+- **Single Responsibility**: Each function/class should have one clear purpose
+- **Open/Closed**: Open for extension, closed for modification
+- **Liskov Substitution**: Subtypes must be substitutable for their base types
+- **Interface Segregation**: Many specific interfaces are better than one general interface
+- **Dependency Inversion**: Depend on abstractions, not concretions
+
+### DRY (Don't Repeat Yourself)
+- Extract common functionality into reusable functions
+- Use configuration objects for repeated patterns
+- Create utility functions for repeated logic
+
+### KISS (Keep It Simple, Stupid)
+- Write simple, readable code
+- Avoid over-engineering
+- Prefer clear solutions over clever ones
+
+## Code Quality Rules
+
+### Function Design
+- Maximum 30 lines per function
+- Maximum 4 parameters per function
+- Use descriptive function names (verb + noun)
+- Return early to reduce nesting
+- Handle errors explicitly
+
+### Naming Conventions
+- **JavaScript/TypeScript**: camelCase for variables/functions, PascalCase for classes
+- **SQL**: snake_case for columns/tables, UPPER_CASE for constants
+- **Files**: kebab-case for files, PascalCase for React components
+- Use descriptive names that explain intent
+
+### Error Handling
+- Always handle errors explicitly
+- Use try-catch for async operations
+- Provide meaningful error messages
+- Log errors with context
+- Return appropriate HTTP status codes
+
+### Database Rules
+- Use parameterized queries to prevent SQL injection
+- Always use transactions for multi-step operations
+- Create indexes for frequently queried columns
+- Use foreign key constraints
+- Validate data before database operations
+
+### API Design
+- Use RESTful conventions
+- Return consistent response formats
+- Include proper HTTP status codes
+- Validate input data
+- Document all endpoints
+
+## File Structure Rules
+
+### Frontend (React)
+```
+src/
+├── components/     # Reusable UI components
+├── pages/         # Page-level components
+├── hooks/         # Custom React hooks
+├── utils/         # Utility functions
+├── types/         # TypeScript type definitions
+└── services/      # API service functions
+```
+
+### Backend (Node.js)
+```
+src/
+├── routes/        # Express route definitions
+├── controllers/   # Business logic controllers
+├── services/      # Core business services
+├── models/        # Data models
+├── middleware/    # Express middleware
+└── utils/         # Utility functions
+```
+
+## Code Examples
+
+### Good Function (Follows Rules)
+```javascript
+// ✅ Good: Single responsibility, clear naming, error handling
+async function createUser(userData) {
+  try {
+    validateUserData(userData)
+    const hashedPassword = await hashPassword(userData.password)
+    const user = await userRepository.create({
+      ...userData,
+      password: hashedPassword
+    })
+    return { success: true, user }
+  } catch (error) {
+    logger.error('Failed to create user', { error: error.message })
+    throw new Error('User creation failed')
+  }
+}
+```
+
+### Bad Function (Violates Rules)
+```javascript
+// ❌ Bad: Too long, multiple responsibilities, poor error handling
+async function createUserAndSendEmail(userData, emailData, notificationData) {
+  const user = await db.query('INSERT INTO users...')
+  const email = await sendEmail(user.email, emailData.subject, emailData.body)
+  const notification = await sendNotification(user.id, notificationData)
+  const analytics = await trackEvent('user_created', user.id)
+  // ... 50+ more lines
+}
+```
+
+### Good Database Query
+```javascript
+// ✅ Good: Parameterized query, clear naming
+const getUserById = async (userId) => {
+  const result = await query(
+    'SELECT id, email, nickname, points FROM users WHERE id = $1 AND status = $2',
+    [userId, 'active']
+  )
+  return result.rows[0]
+}
+```
+
+### Bad Database Query
+```javascript
+// ❌ Bad: SQL injection risk, no error handling
+const getUserById = async (userId) => {
+  return await db.query(`SELECT * FROM users WHERE id = ${userId}`)
+}
+```
+
+## React Component Rules
+
+### Component Structure
+```jsx
+// ✅ Good component structure
+const UserCard = ({ user, onEdit, onDelete }) => {
+  const [isLoading, setIsLoading] = useState(false)
+  
+  const handleEdit = async () => {
+    setIsLoading(true)
+    try {
+      await onEdit(user.id)
+    } catch (error) {
+      console.error('Edit failed:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <div className="user-card">
+      <h3>{user.nickname}</h3>
+      <p>{user.email}</p>
+      <button onClick={handleEdit} disabled={isLoading}>
+        {isLoading ? 'Editing...' : 'Edit'}
+      </button>
+    </div>
+  )
+}
+```
+
+### Props Validation
+- Always define PropTypes or use TypeScript
+- Use default props when appropriate
+- Destructure props for clarity
+
+## Testing Rules
+
+### Unit Tests
+- Test one function at a time
+- Use descriptive test names
+- Test both success and error cases
+- Mock external dependencies
+
+### Integration Tests
+- Test API endpoints
+- Test database operations
+- Test user workflows
+
+## Documentation Rules
+
+### Code Comments
+- Explain WHY, not WHAT
+- Comment complex business logic
+- Update comments when code changes
+- Use JSDoc for functions
+
+### API Documentation
+- Document all endpoints
+- Include request/response examples
+- Document error responses
+- Keep documentation up to date
+
+## Performance Rules
+
+### Frontend
+- Use React.memo for expensive components
+- Implement proper loading states
+- Optimize images and assets
+- Use code splitting for large apps
+
+### Backend
+- Use database indexes
+- Implement caching where appropriate
+- Use connection pooling
+- Monitor query performance
+
+### Database
+- Use appropriate data types
+- Create indexes for queries
+- Avoid N+1 queries
+- Use transactions for consistency
+
+## Security Rules
+
+### Authentication
+- Hash passwords with bcrypt
+- Use JWT tokens securely
+- Implement rate limiting
+- Validate all inputs
+
+### Database
+- Use parameterized queries
+- Implement proper access controls
+- Encrypt sensitive data
+- Regular security audits
+
+## Git Rules
+
+### Commit Messages
+- Use conventional commits
+- Be descriptive and concise
+- Reference issues when applicable
+
+### Branch Naming
+- feature/description
+- bugfix/description
+- hotfix/description
+
+## Code Review Checklist
+
+- [ ] Follows SOLID principles
+- [ ] No code duplication (DRY)
+- [ ] Simple and readable (KISS)
+- [ ] Proper error handling
+- [ ] Good naming conventions
+- [ ] Appropriate comments
+- [ ] Tests included
+- [ ] Security considerations
+- [ ] Performance implications
+- [ ] Documentation updated
+
+## Tools and Configuration
+
+### ESLint Rules
+- Enforce consistent code style
+- Catch common errors
+- Use TypeScript rules
+- Configure for React
+
+### Prettier
+- Consistent formatting
+- Automatic code formatting
+- Integrate with ESLint
+
+### Pre-commit Hooks
+- Run linting
+- Run tests
+- Format code
+- Check for secrets
+
+Remember: Code is read more often than it's written. Write for humans, not just computers.
